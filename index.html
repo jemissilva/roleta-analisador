@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisador Completo de Roleta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        sucesso: '#52C41A',
+                        alerta: '#FF9500',
+                        erro: '#FF4D4F',
+                        vermelho: '#DC2626',
+                        preto: '#111827',
+                        verde: '#16A34A',
+                        escuro: '#1D2129'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-primary text-white py-4 px-6 shadow-md">
+        <div class="container mx-auto flex items-center gap-3">
+            <i class="fa fa-calculator text-2xl"></i>
+            <div>
+                <h1 class="text-xl font-bold">Analisador Completo de Roleta</h1>
+                <p class="text-sm text-blue-100">Análise de todas as apostas • Gatilho de 5 repetições • Estratégias personalizadas</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-6">
+        <!-- Aviso Importante -->
+        <div class="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800 text-sm">
+            <i class="fa fa-info-circle mr-2"></i>
+            <strong>Observação:</strong> Probabilidades são cálculos estatísticos e não garantem resultados. A roleta é um jogo de azar, cada rodada é independente. Esta ferramenta serve apenas para análise e organização de suas apostas.
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Coluna 1: Registro de Resultados e Gatilho -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Registro de Números Sorteados -->
+                <div class="bg-white rounded-lg shadow-lg p-5">
+                    <h2 class="text-lg font-bold text-escuro mb-4 flex items-center gap-2">
+                        <i class="fa fa-history text-primary"></i>
+                        Resultados Recentes
+                    </h2>
+                    <div class="mb-4 p-3 bg-gray-50 rounded-lg min-h-[80px] flex flex-wrap gap-2 items-start" id="listaResultados">
+                        <span class="text-gray-500 text-sm">Nenhum número registrado ainda</span>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="number" id="numeroSorteado" min="0" max="36" placeholder="Digite o número (0 a 36)" class="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                        <button onclick="registrarResultado()" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg transition whitespace-nowrap">
+                            Adicionar
+                        </button>
+                        <button onclick="limparResultados()" class="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition" title="Limpar todos os resultados">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </div>
+
+                    <!-- Configuração do Gatilho -->
+                    <div class="mt-5 p-3 bg-blue-50 border border-blue-100 rounded-lg">
+                        <h3 class="font-medium text-blue-800 mb-2">Regra do Gatilho Ativa</h3>
+                        <p class="text-sm text-blue-700">
+                            <strong>Condição:</strong> Quando um mesmo tipo de resultado aparecer <span class="font-bold">5 vezes seguidas</span>, o sistema indicará apostas no que NÃO está aparecendo, com base nas probabilidades calculadas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Adicionar Estratégia Manualmente -->
+                <div class="bg-white rounded-lg shadow-lg p-5">
+                    <h2 class="text-lg font-bold text-escuro mb-4 flex items-center gap-2">
+                        <i class="fa fa-plus-circle text-primary"></i>
+                        Adicionar Estratégia Própria
+                    </h2>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1 text-gray-700">Nome da Estratégia</label>
+                            <input type="text" id="nomeEstrategia" placeholder="Ex: Apostar na cor oposta" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1 text-gray-700">Descrição / Regra</label>
+                            <textarea id="descricaoEstrategia" rows="3" placeholder="Descreva como funciona, quando aplicar e o que apostar" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1 text-gray-700">Tipo de Aposta</label>
+                            <select id="tipoEstrategia" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                                <option value="cor">Cores</option>
+                                <option value="parimpar">Par ou Ímpar</option>
+                                <option value="duzia">Dúzias</option>
+                                <option value="linha">Linhas</option>
+                                <option value="rua">Ruas</option>
+                                <option value="cavalo">Cavalos</option>
+                                <option value="numero">Números Plenos</option>
+                                <option value="outro">Outro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="adicionarEstrategia()" class="w-full px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg transition">
+                        Salvar Estratégia
+                    </button>
+
+                    <!-- Lista de Estratégias Salvas -->
+                    <div class="mt-5">
+                        <h3 class="font-medium text-gray-700 mb-2">Suas Estratégias</h3>
+                        <div id="listaEstrategias" class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                            <p class="text-sm text-gray-500">Nenhuma estratégia adicionada ainda</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna 2: Análise de Todas as Apostas -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Indicação Principal -->
+                <div id="indicacaoPrincipal" class="hidden bg-white rounded-lg shadow-lg p-5 border-l-4 border-primary">
+                    <h2 class="text-xl font-bold text-escuro mb-3 flex items-center gap-2">
+                        <i class="fa fa-lightbulb-o text-primary"></i>
+                        Indicação para Próxima Jogada
+                    </h2>
+                    <div id="conteudoIndicacao" class="space-y-2"></div>
+                </div>
+
+                <!-- Gatilho Ativado -->
+                <div id="avisoGatilho" class="hidden bg-alerta/10 border border-alerta/20 rounded-lg p-4 mb-5">
+                    <h3 class="font-bold text-alerta flex items-center gap-2 mb-2">
+                        <i class="fa fa-warning"></i>
+                        🎯 Gatilho Ativado!
+                    </h3>
+                    <p class="text-sm text-alerta/90">
+                        Já apareceram 5 resultados seguidos do mesmo tipo. Conforme a regra definida, analisamos o que não está saindo e calculamos as probabilidades para indicar suas apostas.
+                    </p>
+                </div>
+
+                <!-- Análise Completa por Tipo de Aposta -->
+                <h2 class="text-lg font-bold text-escuro mb-4 flex items-center gap-2">
+                    <i class="fa fa-bar-chart text-primary"></i>
+                    Análise Completa de Todas as Apostas
+                </h2>
+
+                <!-- Cores -->
+                <div class="bg-white rounded-lg shadow-lg p-5 mb-5">
+                    <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-vermelho"></span>
+                        Cores
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div class="p-3 rounded-lg bg-gray-50">
+                            <span class="font-medium text-vermelho">Vermelho</span>
+                            <div class="mt-1 flex justify-between items-center">
+                                <span>Quantidade: <span id="qtdVermelho">0</span></span>
+                                <span>Probabilidade: <span id="probVermelho">0%</span></span>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-lg bg-gray-50">
+                            <span class="font-medium text-preto">Preto</span>
+                            <div class="mt-1 flex justify-between items-center">
+                                <span>Quantidade: <span id="qtdPreto">0</span></span>
+                                <span>Probabilidade: <span id="probPreto">0%</span></span>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-lg bg-gray-50">
+                            <span class="font-medium text-verde">Verde (Zero)</span>
+                            <div class="mt-1 flex justify-between items-center">
+                                <span>Quantidade: <span id="qtdVerde">0</span></span>
+                                <span>Probabilidade: <span id="probVerde">0%</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Par / Ímpar -->
+                <div class="bg-white rounded-lg shadow-lg p-5 mb-5">
+                    <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                        <i class="fa fa-list-ol text-primary"></i>
+                        Par ou Ímpar
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div class="p-3 rounded-lg bg-gray-50">
+                            <span class="font-medium">Números Pares</span>
+                            <div class="mt-1 flex justify-between items-center">
+                                <span>Quantidade: <span id="qtdPar">0</span></span>
+                                <span>Probabilidade: <span id="probPar">0%</span></span>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-lg bg-gray-50">
+                            <span class="font-medium">Números Ímpares</span>
+                            <div class="mt-1 flex justify-between items-center">
+                                <span>Quantidade: <span id="qtdImpar">0</span></span>
+                                <span>Probabilidade: <span id="probImpar">0%</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dúzias -->
+                <div class="bg-white rounded-lg shadow-lg p-5 mb-5">
+                    <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                        <i class="fa fa-th-large text-primary"></i>
+                        Dúzias
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div class="p-3 rounded-lg bg-gray-50">
+                            <span class="font-medium">1ª Dúzia (1-12)</span>
+                            <div class="mt-1 flex justify-between items-center">
+                                <span>Quantidade: <span id="qtdDuzia1">0</span></span>
+                                <span>Probabilidade: <span id="probDuzia1">0%</span></span>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-lg bg-gray-50">
+                            <span class="font-medium">2ª Dúzia (13-24)</span>
+                            <div class="mt-1 flex justify-between items-center">
+                                <span>Quantidade: <span id="qtdDuzia2">0</span></span>
+                                <span>Probabilidade: <span id="probDuzia2">0%</span></span>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-lg bg-gray-50">
+                            <span class="font-medium">3ª Dúzia (25-36)</span>
+                            <div class="mt-1 flex justify-between items-center">
+                                <span>Quantidade: <span id="qtdDuzia3">0</span></span>
+                                <span>Probabilidade: <span id="probDuzia3">0%</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Linhas -->
+                <div class="bg-white rounded-lg shadow-lg p-5 mb-5">
+                    <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                        <i class="fa fa-bars text-primary"></i>
+                        Linhas
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div class="p-3 rounded-lg bg-gray-50">
+                            <span class="font-medium">1ª Linha (1,4,7,10,13,16,19,22,25,28,31,34)</span>
+                            <div class="mt-1 flex justify-between items-center">
+                                <span>Quantidade: <span id="qtdLinha1">0</span></span>
+                                <span>Probabilidade: <span id="probLinha1">0%</span></span>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-lg bg-gray-50">
+                            <span class="font-medium">2ª Linha (2,5,8,11,14,17,20,23,26,29,32,35)</span>
+                            <div class="mt-1 flex justify-between items-center">
+                                <span>Quantidade: <span id="qtdLinha2">0</span></span>
+                                <span>Probabilidade: <span id="probLinha2">0%</span></span>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-lg bg-gray-50">
+                            <span class="font-medium">3ª Linha (3,6,9,12,15,18,21,24,27,30,33,36)</span>
+                            <div class="mt-1 flex justify-between items-center">
+                                <span>Quantidade: <span id="qtdLinha3">0</span></span>
+                                <span>Probabilidade: <span id="probLinha3">0%</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ruas -->
+                <div class="bg-white rounded-lg shadow-lg p-5 mb-5">
+                    <h3 class="text-lg font-sem
